@@ -51,8 +51,8 @@ Las migraciones están en [supabase/migrations](supabase/migrations):
 Aplicarlas:
 
 ```bash
-npx supabase login
-npx supabase link --project-ref <tu-project-ref>
+npx supabase@^3.4.0 login
+npx supabase@^3.4.0 link --project-ref <tu-project-ref>
 npm run db:push        # aplica las migraciones pendientes
 npm run db:types       # regenera src/shared/types/database.types.ts
 ```

@@ -14,8 +14,8 @@
     "test:watch": "vitest",
     "preview": "vite preview",
     "pwa:assets": "pwa-assets-generator",
-    "db:push": "supabase db push --remote",
-    "db:types": "supabase gen types --remote --schema public > src/shared/types/database.types.ts"
+    "db:push": "npx supabase@^3.4.0 db push --remote",
+    "db:types": "npx supabase@^3.4.0 gen types --remote --schema public > src/shared/types/database.types.ts"
   },
   "dependencies": {
     "@hookform/resolvers": "^7.0.10",
@@ -48,7 +48,6 @@
     "globals": "^17.14.0",
     "prettier": "^3.10.1",
     "prettier-plugin-tailwindcss": "^0.8.1",
-    "supabase": "^3.4.0",
     "tailwindcss": "^4.3.5",
     "typescript": "~6.0.3",
     "typescript-eslint": "^8.73.0",
