@@ -28,7 +28,8 @@ describe('heatLevel', () => {
   const day = (date: string, done: number, total: number) => ({ date, done, total })
 
   it.each([
-    [day('2026-12-01', 0, 3), 'future'],
+    [day('2026-12-01', 0, 0), 'future'],
+    [day('2026-12-01', 0, 3), 'planned'],
     [day('2026-11-29', 0, 0), 'free'],
     [day('2026-11-29', 0, 3), 'none'],
     [day('2026-11-29', 1, 3), 'low'],

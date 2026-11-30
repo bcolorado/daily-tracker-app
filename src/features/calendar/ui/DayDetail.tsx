@@ -23,10 +23,12 @@ interface DayDetailProps {
 /** Read-only summary of a day: what was due, what was done and its note. */
 export function DayDetail({ date, today, tasks, completions, timezone }: DayDetailProps) {
   const headingId = useId()
+  const isFuture = date > today
   const checklist = useMemo(
     () => buildDayChecklist(tasks, completions, date, timezone),
     [tasks, completions, date, timezone],
   )
+  const { total } = checklist
 
   return (
     <section
@@ -39,9 +41,11 @@ export function DayDetail({ date, today, tasks, completions, timezone }: DayDeta
             {formatLongDate(date)}
           </h2>
           <p className="text-sm text-muted">
-            {checklist.total === 0
+            {total === 0
               ? 'Sin tareas programadas'
-              : `${checklist.done} de ${checklist.total} completadas`}
+              : isFuture
+                ? `${total} ${total === 1 ? 'tarea programada' : 'tareas programadas'} · podrás marcarlas ese día`
+                : `${checklist.done} de ${total} completadas`}
             {checklist.isPerfect && ' · ¡Día perfecto! 🎉'}
           </p>
         </div>
@@ -61,31 +65,38 @@ export function DayDetail({ date, today, tasks, completions, timezone }: DayDeta
                 className={cn(
                   'grid size-9 shrink-0 place-items-center rounded-xl text-xl',
                   TASK_COLOR_STYLES[task.color].soft,
-                  !done && 'opacity-50',
+                  !done && !isFuture && 'opacity-50',
                 )}
               >
                 {task.emoji}
               </span>
-              <span className={cn('min-w-0 flex-1 truncate', !done && 'text-muted')}>
-                {task.title}
-              </span>
               <span
                 className={cn(
-                  'grid size-6 shrink-0 place-items-center rounded-full border-2 text-white',
-                  done
-                    ? cn(TASK_COLOR_STYLES[task.color].solid, 'border-transparent')
-                    : 'border-border',
+                  'min-w-0 flex-1 truncate',
+                  !done && !isFuture && 'text-muted',
                 )}
               >
-                {done && <Check className="size-4" strokeWidth={3} aria-hidden />}
-                <span className="sr-only">{done ? 'Completada' : 'No completada'}</span>
+                {task.title}
               </span>
+              {!isFuture && (
+                <span
+                  className={cn(
+                    'grid size-6 shrink-0 place-items-center rounded-full border-2 text-white',
+                    done
+                      ? cn(TASK_COLOR_STYLES[task.color].solid, 'border-transparent')
+                      : 'border-border',
+                  )}
+                >
+                  {done && <Check className="size-4" strokeWidth={3} aria-hidden />}
+                  <span className="sr-only">{done ? 'Completada' : 'No completada'}</span>
+                </span>
+              )}
             </li>
           ))}
         </ul>
       )}
 
-      <DayNote date={date} />
+      {!isFuture && <DayNote date={date} />}
     </section>
   )
 }

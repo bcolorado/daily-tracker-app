@@ -113,7 +113,7 @@ export function MonthHeatmap({
         </motion.div>
       </AnimatePresence>
 
-      <div className="mt-4 flex items-center justify-between text-xs text-muted">
+      <div className="mt-4 flex flex-wrap items-center justify-between gap-x-4 gap-y-2 text-xs text-muted">
         <span className="flex items-center gap-1.5">
           Menos
           {LEGEND_LEVELS.map((level) => (
@@ -125,9 +125,15 @@ export function MonthHeatmap({
           ))}
           Más
         </span>
-        <span className="flex items-center gap-1.5">
-          <span aria-hidden className="size-1.5 rounded-full bg-muted" />
-          Con nota
+        <span className="flex items-center gap-4">
+          <span className="flex items-center gap-1.5">
+            <span aria-hidden className={cn('size-3.5 rounded', HEAT_STYLES.planned)} />
+            Programado
+          </span>
+          <span className="flex items-center gap-1.5">
+            <span aria-hidden className="size-1.5 rounded-full bg-muted" />
+            Con nota
+          </span>
         </span>
       </div>
     </section>
@@ -147,23 +153,23 @@ function dayLabel(
   isFuture: boolean,
   hasNote: boolean,
 ) {
-  const status = isFuture
-    ? 'día futuro'
-    : total === 0
+  const status =
+    total === 0
       ? 'sin tareas'
-      : `${done} de ${total} completadas`
+      : isFuture
+        ? `${total} ${total === 1 ? 'tarea programada' : 'tareas programadas'}`
+        : `${done} de ${total} completadas`
   return `${formatLongDate(date)}: ${status}${hasNote ? ', con nota' : ''}`
 }
 
 function DayCell({ summary, hasNote, today, selected, onSelect }: DayCellProps) {
   const { date } = summary
   const level = heatLevel(summary, today)
-  const isFuture = level === 'future'
+  const isFuture = date > today
 
   return (
     <button
       type="button"
-      disabled={isFuture}
       aria-pressed={selected}
       aria-current={date === today ? 'date' : undefined}
       aria-label={dayLabel(summary, isFuture, hasNote)}

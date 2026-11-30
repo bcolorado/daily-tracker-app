@@ -2,6 +2,7 @@ import type { HeatLevel } from '../domain/month'
 
 export const HEAT_STYLES: Record<HeatLevel, string> = {
   future: 'text-muted/40',
+  planned: 'border-2 border-dashed border-border text-muted',
   free: 'text-muted',
   none: 'bg-surface-muted',
   low: 'bg-success/25',

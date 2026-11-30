@@ -7,7 +7,7 @@ import type { ISODate } from '@/shared/lib/dates'
 import { PageHeader } from '@/shared/ui/PageHeader'
 import { QueryError } from '@/shared/ui/QueryError'
 import { Skeleton } from '@/shared/ui/Skeleton'
-import { addMonthsISO, lastDayOfMonth, monthOf } from '../domain/month'
+import { addMonthsISO, lastDayOfMonth, MAX_FUTURE_MONTHS, monthOf } from '../domain/month'
 import { DayDetail } from './DayDetail'
 import { MonthHeatmap, type MonthDirection } from './MonthHeatmap'
 
@@ -47,8 +47,10 @@ function CalendarView({ tasks, completions, today, timezone }: CalendarViewProps
   const { month, direction } = view
   const monthEnd = lastDayOfMonth(month)
 
-  const firstMonth = monthOf(firstTaskDate(tasks) ?? today)
   const currentMonth = monthOf(today)
+  const firstTaskMonth = monthOf(firstTaskDate(tasks) ?? today)
+  const firstMonth = firstTaskMonth < currentMonth ? firstTaskMonth : currentMonth
+  const lastMonth = addMonthsISO(currentMonth, MAX_FUTURE_MONTHS)
 
   const days = useMemo(
     () =>
@@ -75,7 +77,7 @@ function CalendarView({ tasks, completions, today, timezone }: CalendarViewProps
         selected={selected}
         direction={direction}
         canGoBack={month > firstMonth}
-        canGoForward={month < currentMonth}
+        canGoForward={month < lastMonth}
         onMonthChange={(delta) =>
           setView({ month: addMonthsISO(month, delta), direction: delta })
         }
