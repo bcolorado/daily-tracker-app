@@ -6,6 +6,9 @@ import { RegisterPage } from '@/features/auth/ui/RegisterPage'
 import { CalendarPage } from '@/features/calendar/ui/CalendarPage'
 import { SettingsPage } from '@/features/settings/ui/SettingsPage'
 import { StatsPage } from '@/features/stats/ui/StatsPage'
+import { EditTaskPage } from '@/features/tasks/ui/EditTaskPage'
+import { NewTaskPage } from '@/features/tasks/ui/NewTaskPage'
+import { TasksPage } from '@/features/tasks/ui/TasksPage'
 import { TodayPage } from '@/features/today/ui/TodayPage'
 import { ROUTES } from '@/shared/config/routes'
 import { AppLayout } from './layouts/AppLayout'
@@ -29,6 +32,9 @@ export const router = createBrowserRouter([
             element: <AppLayout />,
             children: [
               { path: ROUTES.today, element: <TodayPage /> },
+              { path: ROUTES.tasks, element: <TasksPage /> },
+              { path: ROUTES.newTask, element: <NewTaskPage /> },
+              { path: ROUTES.task, element: <EditTaskPage /> },
               { path: ROUTES.calendar, element: <CalendarPage /> },
               { path: ROUTES.stats, element: <StatsPage /> },
               { path: ROUTES.settings, element: <SettingsPage /> },
