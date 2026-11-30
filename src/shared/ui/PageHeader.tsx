@@ -9,6 +9,7 @@ interface PageHeaderProps {
 export function PageHeader({ title, subtitle, actions }: PageHeaderProps) {
   return (
     <header className="mb-6 flex items-start justify-between gap-4">
+      <title>{`${title} · Daily Tracker`}</title>
       <div className="min-w-0">
         {subtitle && (
           <p className="text-sm font-medium text-muted first-letter:uppercase">
