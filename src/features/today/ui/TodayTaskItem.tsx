@@ -1,5 +1,7 @@
 import { Check } from 'lucide-react'
 import { AnimatePresence, motion } from 'motion/react'
+import type { Streak } from '@/features/streaks/domain/streaks'
+import { StreakBadge } from '@/features/streaks/ui/StreakBadge'
 import { TaskEmoji } from '@/features/tasks/ui/TaskEmoji'
 import { TASK_COLOR_STYLES } from '@/features/tasks/ui/taskColors'
 import { cn } from '@/shared/lib/cn'
@@ -7,10 +9,11 @@ import type { ChecklistItem } from '../domain/checklist'
 
 interface TodayTaskItemProps {
   item: ChecklistItem
+  streak: Streak | undefined
   onToggle: () => void
 }
 
-export function TodayTaskItem({ item, onToggle }: TodayTaskItemProps) {
+export function TodayTaskItem({ item, streak, onToggle }: TodayTaskItemProps) {
   const { task, done } = item
   const color = TASK_COLOR_STYLES[task.color]
 
@@ -44,6 +47,7 @@ export function TodayTaskItem({ item, onToggle }: TodayTaskItemProps) {
           <span className="block truncate text-sm text-muted">{task.description}</span>
         )}
       </span>
+      <StreakBadge streak={streak} />
       <span
         aria-hidden
         className={cn(

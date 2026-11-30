@@ -1,5 +1,7 @@
 import { Link, useParams } from 'react-router'
 import { useToday } from '@/features/profile/application/useToday'
+import { useStreaks } from '@/features/streaks/application/useStreaks'
+import { TaskStreakStats } from '@/features/streaks/ui/TaskStreakStats'
 import { ROUTES } from '@/shared/config/routes'
 import { useGoBack } from '@/shared/lib/useGoBack'
 import { BackButton } from '@/shared/ui/BackButton'
@@ -18,7 +20,9 @@ export function EditTaskPage() {
   const goBack = useGoBack(ROUTES.tasks)
   const tasksQuery = useTasks()
   const updateTask = useUpdateTask()
+  const streaks = useStreaks()
   const task = tasksQuery.data?.find((t) => t.id === taskId)
+  const streak = task && streaks?.byTask.get(task.id)
 
   return (
     <>
@@ -48,6 +52,7 @@ export function EditTaskPage() {
         />
       ) : (
         <div className="space-y-8">
+          {streak && <TaskStreakStats streak={streak} />}
           <TaskForm
             key={task.id}
             today={today}

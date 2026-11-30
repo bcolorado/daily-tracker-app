@@ -1,5 +1,11 @@
 import { Plus } from 'lucide-react'
 import { Link } from 'react-router'
+import { useStreaks } from '@/features/streaks/application/useStreaks'
+import { celebrationOnComplete } from '@/features/streaks/domain/celebrations'
+import { EMPTY_STREAK } from '@/features/streaks/domain/streaks'
+import { CelebrationToast } from '@/features/streaks/ui/CelebrationToast'
+import { PerfectStreakCard } from '@/features/streaks/ui/PerfectStreakCard'
+import { useCelebration } from '@/features/streaks/ui/useCelebration'
 import { useToggleCompletion } from '@/features/tasks/application/useCompletions'
 import { ROUTES } from '@/shared/config/routes'
 import type { ISODate } from '@/shared/lib/dates'
@@ -10,12 +16,28 @@ import { ErrorAlert } from '@/shared/ui/ErrorAlert'
 import { QueryError } from '@/shared/ui/QueryError'
 import { Skeleton } from '@/shared/ui/Skeleton'
 import { useDayChecklist } from '../application/useDayChecklist'
+import type { ChecklistItem, DayChecklist } from '../domain/checklist'
 import { DayProgressCard } from './DayProgressCard'
 import { TodayTaskItem } from './TodayTaskItem'
 
 export function TodayChecklist({ date }: { date: ISODate }) {
   const { checklist, isPending, error, retry } = useDayChecklist(date)
   const toggle = useToggleCompletion(date)
+  const streaks = useStreaks()
+  const { active, celebrate, dismiss } = useCelebration()
+
+  const handleToggle = ({ task, done }: ChecklistItem, day: DayChecklist) => {
+    toggle.mutate({ taskId: task.id, done: !done })
+    if (done) return
+    const celebration = celebrationOnComplete({
+      taskTitle: task.title,
+      taskStreak: streaks?.byTask.get(task.id),
+      dayDone: day.done,
+      dayTotal: day.total,
+      perfectDays: streaks?.perfectDays ?? EMPTY_STREAK,
+    })
+    if (celebration) celebrate(celebration)
+  }
 
   if (isPending) {
     return (
@@ -48,28 +70,34 @@ export function TodayChecklist({ date }: { date: ISODate }) {
 
   if (checklist.total === 0) {
     return (
-      <EmptyState
-        emoji="🌴"
-        title="Día libre"
-        description="No tienes tareas programadas para hoy. ¡Disfrútalo!"
-      />
+      <div className="space-y-4">
+        {streaks && <PerfectStreakCard streak={streaks.perfectDays} />}
+        <EmptyState
+          emoji="🌴"
+          title="Día libre"
+          description="No tienes tareas programadas para hoy. ¡Disfrútalo!"
+        />
+      </div>
     )
   }
 
   return (
     <div className="space-y-4">
       <DayProgressCard checklist={checklist} />
+      {streaks && <PerfectStreakCard streak={streaks.perfectDays} />}
       {toggle.isError && <ErrorAlert message={getErrorMessage(toggle.error)} />}
       <ul className="space-y-2" aria-label="Tareas de hoy">
         {checklist.items.map((item) => (
           <li key={item.task.id}>
             <TodayTaskItem
               item={item}
-              onToggle={() => toggle.mutate({ taskId: item.task.id, done: !item.done })}
+              streak={streaks?.byTask.get(item.task.id)}
+              onToggle={() => handleToggle(item, checklist)}
             />
           </li>
         ))}
       </ul>
+      <CelebrationToast active={active} onDismiss={dismiss} />
     </div>
   )
 }

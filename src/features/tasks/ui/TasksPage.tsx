@@ -1,6 +1,9 @@
 import { ChevronRight, Plus } from 'lucide-react'
 import { Link } from 'react-router'
 import { useToday } from '@/features/profile/application/useToday'
+import { useStreaks } from '@/features/streaks/application/useStreaks'
+import type { Streak } from '@/features/streaks/domain/streaks'
+import { StreakBadge } from '@/features/streaks/ui/StreakBadge'
 import { ROUTES, taskPath } from '@/shared/config/routes'
 import { cn } from '@/shared/lib/cn'
 import type { ISODate } from '@/shared/lib/dates'
@@ -20,6 +23,7 @@ export function TasksPage() {
   const { today } = useToday()
   const goBack = useGoBack(ROUTES.today)
   const tasksQuery = useTasks()
+  const streaks = useStreaks()
   const tasks = tasksQuery.data ?? []
   const active = tasks.filter((t) => t.archivedAt === null)
   const archived = tasks.filter((t) => t.archivedAt !== null)
@@ -60,7 +64,7 @@ export function TasksPage() {
       ) : (
         <div className="space-y-8">
           {active.length > 0 ? (
-            <TaskList tasks={active} today={today} />
+            <TaskList tasks={active} today={today} streaks={streaks?.byTask} />
           ) : (
             <p className="text-center text-sm text-muted">No tienes tareas activas.</p>
           )}
@@ -84,10 +88,12 @@ export function TasksPage() {
 function TaskList({
   tasks,
   today,
+  streaks,
   muted = false,
 }: {
   tasks: readonly Task[]
   today: ISODate
+  streaks?: ReadonlyMap<string, Streak>
   muted?: boolean
 }) {
   return (
@@ -108,6 +114,7 @@ function TaskList({
                 {describeSchedule(task, today)}
               </span>
             </span>
+            <StreakBadge streak={streaks?.get(task.id)} />
             <ChevronRight className="size-5 shrink-0 text-muted" aria-hidden />
           </Link>
         </li>
