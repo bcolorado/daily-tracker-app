@@ -13,6 +13,17 @@ export const dailyNoteRepository = {
     return data?.content ?? null
   },
 
+  /** Dates between `from` and `to` (inclusive) that have a note. */
+  async listNoteDates(from: ISODate, to: ISODate): Promise<ISODate[]> {
+    const { data, error } = await supabase
+      .from('daily_notes')
+      .select('date')
+      .gte('date', from)
+      .lte('date', to)
+    if (error) throw mapPostgrestError(error)
+    return data.map((row) => row.date)
+  },
+
   /** Saves the note for `date` (only today is accepted). Blank content removes it. */
   async saveNote(date: ISODate, content: string): Promise<string | null> {
     if (content.trim() === '') {

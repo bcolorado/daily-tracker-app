@@ -1,4 +1,4 @@
-import { isTaskScheduledOn } from '@/features/tasks/domain/schedule'
+import { archivedOn, isTaskDueOn } from '@/features/tasks/domain/schedule'
 import type { Completion, Task } from '@/features/tasks/domain/types'
 import type { ISODate } from '@/shared/lib/dates'
 
@@ -19,18 +19,21 @@ export interface DayChecklist {
   hasActiveTasks: boolean
 }
 
-/** Active tasks due on `date` and whether each one was completed. */
+/**
+ * Tasks due on `date` and whether each one was completed. Works for past days too:
+ * archived tasks still appear on days before they were archived.
+ */
 export function buildDayChecklist(
   tasks: readonly Task[],
   completions: readonly Completion[],
   date: ISODate,
+  timeZone: string,
 ): DayChecklist {
   const completed = new Set(
     completions.filter((c) => c.date === date).map((c) => c.taskId),
   )
-  const active = tasks.filter((task) => task.archivedAt === null)
-  const items = active
-    .filter((task) => isTaskScheduledOn(task, date))
+  const items = tasks
+    .filter((task) => isTaskDueOn(task, date, archivedOn(task, timeZone)))
     .map((task) => ({ task, done: completed.has(task.id) }))
   const done = items.filter((item) => item.done).length
 
@@ -41,6 +44,6 @@ export function buildDayChecklist(
     done,
     progress: items.length === 0 ? 0 : done / items.length,
     isPerfect: items.length > 0 && done === items.length,
-    hasActiveTasks: active.length > 0,
+    hasActiveTasks: tasks.some((task) => task.archivedAt === null),
   }
 }

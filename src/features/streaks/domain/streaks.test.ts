@@ -1,7 +1,8 @@
 import { describe, expect, it } from 'vitest'
+import { archivedOn } from '@/features/tasks/domain/schedule'
 import type { Completion, Task } from '@/features/tasks/domain/types'
 import type { ISODate } from '@/shared/lib/dates'
-import { archivedOn, computeStreaks, EMPTY_STREAK, streakFromStatuses } from './streaks'
+import { computeStreaks, EMPTY_STREAK, streakFromStatuses } from './streaks'
 
 // 2026-11-30 is a Monday.
 const TODAY = '2026-11-30'

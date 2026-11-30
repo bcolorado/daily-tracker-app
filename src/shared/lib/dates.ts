@@ -50,6 +50,13 @@ export function addDaysISO(date: ISODate, amount: number): ISODate {
   return toISODate(addDays(parseISODate(date), amount))
 }
 
+/** Every date from `from` to `to`, both inclusive (empty if `from` is after `to`). */
+export function datesBetween(from: ISODate, to: ISODate): ISODate[] {
+  const dates: ISODate[] = []
+  for (let date = from; date <= to; date = addDaysISO(date, 1)) dates.push(date)
+  return dates
+}
+
 export function isoWeekday(date: ISODate): IsoWeekday {
   return getISODay(parseISODate(date)) as IsoWeekday
 }

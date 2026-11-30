@@ -1,4 +1,9 @@
-import { isoWeekday, type ISODate, type IsoWeekday } from '@/shared/lib/dates'
+import {
+  isoWeekday,
+  todayInTimeZone,
+  type ISODate,
+  type IsoWeekday,
+} from '@/shared/lib/dates'
 import type { Task, TaskScheduleVersion } from './types'
 
 type SchedulableTask = Pick<Task, 'type' | 'targetDate' | 'startDate' | 'schedules'>
@@ -27,6 +32,27 @@ export function isTaskScheduledOn(task: SchedulableTask, date: ISODate): boolean
     scheduleVersionOn(task.schedules, date)?.daysOfWeek.includes(isoWeekday(date)) ??
     false
   )
+}
+
+/** The date (in the user's time zone) a task was archived, if it is archived. */
+export function archivedOn(
+  task: Pick<Task, 'archivedAt'>,
+  timeZone: string,
+): ISODate | null {
+  return task.archivedAt ? todayInTimeZone(timeZone, new Date(task.archivedAt)) : null
+}
+
+/**
+ * Whether a task counted on `date`: scheduled and not archived by then.
+ * Archived tasks stop counting from the day they were archived.
+ */
+export function isTaskDueOn(
+  task: SchedulableTask,
+  date: ISODate,
+  archiveDate: ISODate | null,
+): boolean {
+  if (archiveDate !== null && date >= archiveDate) return false
+  return isTaskScheduledOn(task, date)
 }
 
 export type WeekdayPreset = 'daily' | 'weekdays' | 'weekends'

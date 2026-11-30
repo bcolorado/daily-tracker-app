@@ -1,6 +1,6 @@
-import { isTaskScheduledOn } from '@/features/tasks/domain/schedule'
+import { archivedOn, isTaskDueOn } from '@/features/tasks/domain/schedule'
 import type { Completion, Task } from '@/features/tasks/domain/types'
-import { addDaysISO, todayInTimeZone, type ISODate } from '@/shared/lib/dates'
+import { datesBetween, type ISODate } from '@/shared/lib/dates'
 
 export interface Streak {
   /** Consecutive successful days up to today (or up to yesterday while today is pending). */
@@ -51,24 +51,6 @@ type StreakTask = Pick<
   'id' | 'type' | 'targetDate' | 'startDate' | 'schedules' | 'archivedAt'
 >
 
-/** The date (in the user's time zone) a task was archived, if it is archived. */
-export function archivedOn(
-  task: Pick<Task, 'archivedAt'>,
-  timeZone: string,
-): ISODate | null {
-  return task.archivedAt ? todayInTimeZone(timeZone, new Date(task.archivedAt)) : null
-}
-
-/** Whether a task counts on `date`: scheduled and not archived yet. */
-function isDueOn(task: StreakTask, archiveDate: ISODate | null, date: ISODate): boolean {
-  if (archiveDate !== null && date >= archiveDate) return false
-  return isTaskScheduledOn(task, date)
-}
-
-function* datesBetween(from: ISODate, to: ISODate): Generator<ISODate> {
-  for (let date = from; date <= to; date = addDaysISO(date, 1)) yield date
-}
-
 export interface StreakSummary {
   /** Global streak of days where every due task was completed. */
   perfectDays: Streak
@@ -104,7 +86,7 @@ export function computeStreaks({
   }))
 
   const statusOn = (entry: (typeof entries)[number], date: ISODate): DayStatus => {
-    if (!isDueOn(entry.task, entry.archiveDate, date)) return 'neutral'
+    if (!isTaskDueOn(entry.task, date, entry.archiveDate)) return 'neutral'
     if (entry.done.has(date)) return 'done'
     return date === today ? 'pending' : 'missed'
   }
@@ -112,7 +94,7 @@ export function computeStreaks({
   const byTask = new Map<string, Streak>()
   for (const entry of entries) {
     if (entry.task.type !== 'recurring') continue
-    const statuses = [...datesBetween(entry.task.startDate, today)].map((date) =>
+    const statuses = datesBetween(entry.task.startDate, today).map((date) =>
       statusOn(entry, date),
     )
     byTask.set(entry.task.id, streakFromStatuses(statuses))

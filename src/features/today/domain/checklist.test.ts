@@ -3,6 +3,7 @@ import type { Task } from '@/features/tasks/domain/types'
 import { buildDayChecklist } from './checklist'
 
 const MONDAY = '2026-11-30'
+const TZ = 'America/Bogota'
 
 function task(id: string, overrides: Partial<Task> = {}): Task {
   return {
@@ -40,6 +41,7 @@ describe('buildDayChecklist', () => {
         { taskId: 'b', date: '2026-11-29' },
       ],
       MONDAY,
+      TZ,
     )
 
     expect(checklist.items.map((i) => [i.task.id, i.done])).toEqual([
@@ -59,20 +61,30 @@ describe('buildDayChecklist', () => {
       [task('a')],
       [{ taskId: 'a', date: MONDAY }],
       MONDAY,
+      TZ,
     )
     expect(checklist.isPerfect).toBe(true)
     expect(checklist.progress).toBe(1)
   })
 
+  it('includes archived tasks on days before they were archived', () => {
+    const archived = task('archived', { archivedAt: '2026-11-20T10:00:00Z' })
+    const before = buildDayChecklist([archived], [], '2026-11-19', TZ)
+    const after = buildDayChecklist([archived], [], '2026-11-20', TZ)
+    expect(before.items.map((i) => i.task.id)).toEqual(['archived'])
+    expect(after.total).toBe(0)
+    expect(after.hasActiveTasks).toBe(false)
+  })
+
   it('distinguishes a free day from having no tasks', () => {
     const saturday = '2026-12-05'
-    const free = buildDayChecklist([task('a')], [], saturday)
+    const free = buildDayChecklist([task('a')], [], saturday, TZ)
     expect(free).toMatchObject({
       total: 0,
       progress: 0,
       isPerfect: false,
       hasActiveTasks: true,
     })
-    expect(buildDayChecklist([], [], saturday).hasActiveTasks).toBe(false)
+    expect(buildDayChecklist([], [], saturday, TZ).hasActiveTasks).toBe(false)
   })
 })
