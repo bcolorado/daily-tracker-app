@@ -1,6 +1,6 @@
 import { Link, isRouteErrorResponse, useRouteError } from 'react-router'
+import { ROUTES } from '@/shared/config/routes'
 import { buttonClasses } from '@/shared/ui/buttonClasses'
-import { ROUTES } from './routes'
 
 export function RouteError() {
   const error = useRouteError()

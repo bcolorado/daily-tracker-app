@@ -3,4 +3,6 @@ export const ROUTES = {
   calendar: '/calendar',
   stats: '/stats',
   settings: '/settings',
+  login: '/login',
+  register: '/register',
 } as const

@@ -1,15 +1,17 @@
-import { detectTimeZone, todayInTimeZone } from '@/shared/lib/dates'
+import { useProfile } from '@/features/profile/application/useProfile'
+import { useToday } from '@/features/profile/application/useToday'
 import { formatLongDate } from '@/shared/lib/format'
 import { EmptyState } from '@/shared/ui/EmptyState'
 import { PageHeader } from '@/shared/ui/PageHeader'
 
 export function TodayPage() {
-  // Temporary: Phase 2 switches this to the timezone stored in the user's profile.
-  const today = todayInTimeZone(detectTimeZone())
+  const { today } = useToday()
+  const { data: profile } = useProfile()
+  const title = profile?.displayName ? `Hola, ${profile.displayName}` : 'Hoy'
 
   return (
     <>
-      <PageHeader title="Hoy" subtitle={formatLongDate(today)} />
+      <PageHeader title={title} subtitle={formatLongDate(today)} />
       <EmptyState
         emoji="🌱"
         title="Aún no tienes tareas"

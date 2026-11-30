@@ -12,9 +12,13 @@
     "typecheck": "tsc -b",
     "test": "vitest run",
     "test:watch": "vitest",
-    "preview": "vite preview"
+    "preview": "vite preview",
+    "db:push": "supabase db push --remote",
+    "db:types": "supabase gen types --remote --schema public > src/shared/types/database.types.ts"
   },
   "dependencies": {
+    "@hookform/resolvers": "^7.0.10",
+    "@supabase/supabase-js": "^2.120.0",
     "@tanstack/react-query": "^5.108.4",
     "clsx": "^2.1.1",
     "date-fns": "^4.4.0",
@@ -22,7 +26,9 @@
     "motion": "^14.14.0",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",
-    "react-router": "^8.5.3"
+    "react-hook-form": "^7.92.0",
+    "react-router": "^8.5.3",
+    "zod": "^4.6.7"
   },
   "devDependencies": {
     "@eslint/js": "^10.0.1",
@@ -38,6 +44,7 @@
     "globals": "^17.14.0",
     "prettier": "^3.10.1",
     "prettier-plugin-tailwindcss": "^0.8.1",
+    "supabase": "^3.4.0",
     "tailwindcss": "^4.3.5",
     "typescript": "~6.0.3",
     "typescript-eslint": "^8.73.0",

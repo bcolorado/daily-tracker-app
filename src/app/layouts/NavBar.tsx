@@ -8,7 +8,7 @@ import {
 import { motion } from 'motion/react'
 import { NavLink } from 'react-router'
 import { cn } from '@/shared/lib/cn'
-import { ROUTES } from '../routes'
+import { ROUTES } from '@/shared/config/routes'
 
 interface NavItem {
   to: string
